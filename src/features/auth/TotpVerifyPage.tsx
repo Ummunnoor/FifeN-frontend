@@ -23,7 +23,7 @@ export function TotpVerifyPage() {
   const [localError, setLocalError] = useState<string>();
   const verify = useMutation(AuthService.verifyTotp);
 
-  if (!state) return <Navigate to="/login" replace />;
+  if (!state?.tempToken) return <Navigate to="/login" replace />;
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -34,7 +34,7 @@ export function TotpVerifyPage() {
     }
     setLocalError(undefined);
     try {
-      const session = await verify.run({ code: cleanCode, tempToken: state?.tempToken });
+      const session = await verify.run({ code: cleanCode, tempToken: state.tempToken });
       setSession(session);
       navigate(session.user.isAdmin ? '/admin' : (state?.next ?? '/'), { replace: true });
     } catch {
