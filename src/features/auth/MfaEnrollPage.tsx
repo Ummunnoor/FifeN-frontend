@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ShieldCheckIcon } from '@heroicons/react/24/outline';
+import { QRCodeSVG } from 'qrcode.react';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { Card } from '@/shared/components/Card';
 import { Button } from '@/shared/components/Button';
@@ -10,9 +11,8 @@ import { LoadingState, ErrorState } from '@/shared/components/StateViews';
 import { AuthService } from '@/features/auth/AuthService';
 
 /**
- * Admin TOTP enrollment (PDR §1.7). We surface the secret for manual entry rather than calling a
- * third-party QR service — the authenticator seed must never leave the user's device.
- * After activation the admin must sign in again so their token carries the `amr=mfa` claim.
+ * TOTP enrollment. The authenticator URI is rendered locally so the seed never leaves the device.
+ * After activation the admin signs in again so their token carries the `amr=mfa` claim.
  */
 export function MfaEnrollPage() {
   const navigate = useNavigate();
@@ -22,7 +22,10 @@ export function MfaEnrollPage() {
   const [code, setCode] = useState('');
   const [done, setDone] = useState(false);
 
-  const { data, error, isLoading, reload } = useApi(() => AuthService.enrollMfa(setupToken), [setupToken]);
+  const { data, error, isLoading, reload } = useApi(
+    () => setupToken ? AuthService.enrollMfa(setupToken) : Promise.reject(new Error('Missing setup token')),
+    [setupToken],
+  );
   const verify = useMutation(AuthService.verifyMfa);
 
   const secret = data ? new URL(data.otpAuthUri).searchParams.get('secret') : null;
@@ -30,15 +33,24 @@ export function MfaEnrollPage() {
   async function handleVerify(event: FormEvent) {
     event.preventDefault();
     if (!/^\d{6}$/.test(code.trim())) return;
-    await verify.run(code.trim(), setupToken);
-    setDone(true);
+    try {
+      await verify.run(code.trim(), setupToken);
+      setDone(true);
+    } catch {
+      // The mutation exposes the normalized error in the form.
+    }
   }
 
   return (
     <div className="mx-auto max-w-lg px-4 py-8 sm:px-6 lg:px-8">
-      <PageHeader title="Set up two-factor authentication" description="Required to access the admin area." />
+      <PageHeader title="Set up two-factor authentication" description="Add Verification to your authenticator app." />
 
-      {isLoading ? (
+      {!setupToken ? (
+        <Card className="mt-6 p-6 text-sm text-slate-700" role="alert">
+          Enrollment session is missing or expired. Sign in again to request a new setup token.
+          <Button className="mt-4" onClick={() => navigate('/login')}>Return to sign in</Button>
+        </Card>
+      ) : isLoading ? (
         <LoadingState />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
@@ -61,10 +73,16 @@ export function MfaEnrollPage() {
             <li>Enter the 6-digit code it generates to confirm.</li>
           </ol>
 
-          {secret && (
-            <div className="rounded-xl bg-slate-50 p-4 text-center">
+          {data?.otpAuthUri && (
+            <div className="flex flex-col items-center gap-3 rounded-xl bg-slate-50 p-4 text-center">
+              <p className="text-sm font-medium text-slate-700">Scan this QR code with your authenticator</p>
+              <div className="rounded-lg bg-white p-3" aria-label="Authenticator setup QR code">
+                <QRCodeSVG value={data.otpAuthUri} size={208} level="M" includeMargin />
+              </div>
+              {secret && <>
               <p className="text-xs uppercase tracking-wide text-slate-500">Setup key</p>
               <p className="mt-1 break-all font-mono text-sm font-medium text-slate-900">{secret}</p>
+              </>}
             </div>
           )}
 
@@ -72,12 +90,16 @@ export function MfaEnrollPage() {
             <Input
               label="Authenticator code"
               inputMode="numeric"
+              autoComplete="one-time-code"
               maxLength={6}
               placeholder="123456"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
               error={verify.error?.detail}
             />
+            {verify.error && !verify.error.fieldError('code') && (
+              <p role="alert" className="text-sm text-red-600">{verify.error.detail}</p>
+            )}
             <Button type="submit" fullWidth isLoading={verify.isLoading}>
               Activate
             </Button>
