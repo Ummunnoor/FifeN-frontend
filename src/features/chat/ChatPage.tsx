@@ -74,9 +74,9 @@ export function ChatPage() {
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
       <Card className="overflow-hidden">
         <header className="border-b border-slate-200 px-5 py-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-accent-700">Trade9ja chat</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-accent-700">OwambeMarket chat</p>
           <h1 className="mt-1 text-lg font-semibold text-slate-900">Conversation</h1>
-          <p className="mt-1 text-sm text-slate-500">Discuss delivery, timing, and payment securely in Trade9ja.</p>
+          <p className="mt-1 text-sm text-slate-500">Discuss delivery, timing, and payment securely in OwambeMarket.</p>
         </header>
 
         <div className="flex min-h-[24rem] flex-col gap-3 bg-slate-50 p-5">

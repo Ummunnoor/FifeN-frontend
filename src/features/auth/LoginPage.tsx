@@ -18,7 +18,7 @@ export function LoginPage() {
           <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-600 text-xl font-bold text-white">
             TN
           </span>
-          <h1 className="mt-4 text-2xl font-semibold text-slate-900">Welcome to Trade9ja</h1>
+          <h1 className="mt-4 text-2xl font-semibold text-slate-900">Welcome to OwambeMarket</h1>
           <p className="mt-1 text-sm text-slate-600">
             {email ? 'Enter the code to continue' : 'Sign in or create an account with your email'}
           </p>
@@ -33,7 +33,7 @@ export function LoginPage() {
         </Card>
 
         <p className="mt-6 text-center text-xs text-slate-500">
-          By continuing you agree to Trade9ja's Terms and Privacy Policy.
+          By continuing you agree to OwambeMarket's Terms and Privacy Policy.
         </p>
       </div>
     </main>

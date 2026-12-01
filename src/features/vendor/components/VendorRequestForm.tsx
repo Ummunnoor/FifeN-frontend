@@ -64,7 +64,6 @@ export function VendorRequestForm({ onSubmitted }: { onSubmitted: (r: VendorRequ
           value={whatsAppNumber}
           onChange={(e) => setWhatsAppNumber(e.target.value)}
           error={err('whatsAppNumber')}
-          hint="Buyers will reach you here after expressing interest."
         />
         <Select
           label="Verification method"
