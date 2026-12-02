@@ -43,11 +43,12 @@ export const AuthService = {
   },
 
   /** Activates MFA after confirming a code from the authenticator app. */
-  async verifyMfa(code: string, setupToken?: string): Promise<void> {
-    await api.post(
+  async verifyMfa(code: string, setupToken?: string): Promise<Session> {
+    const { data } = await api.post<Session>(
       '/auth/mfa/verify',
       { code },
       setupToken ? { headers: { Authorization: `Bearer ${setupToken}` } } : undefined,
     );
+    return data;
   },
 };

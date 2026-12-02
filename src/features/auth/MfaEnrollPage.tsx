@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ShieldCheckIcon } from '@heroicons/react/24/outline';
 import { QRCodeSVG } from 'qrcode.react';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { Card } from '@/shared/components/Card';
@@ -9,18 +8,18 @@ import { Input } from '@/shared/components/Input';
 import { useApi, useMutation } from '@/shared/hooks/useApi';
 import { LoadingState, ErrorState } from '@/shared/components/StateViews';
 import { AuthService } from '@/features/auth/AuthService';
+import { useAuthStore } from '@/shared/stores/authStore';
 
 /**
  * TOTP enrollment. The authenticator URI is rendered locally so the seed never leaves the device.
- * After activation the admin signs in again so their token carries the `amr=mfa` claim.
+ * The API returns an MFA-authenticated admin session after activation.
  */
 export function MfaEnrollPage() {
   const navigate = useNavigate();
+  const setSession = useAuthStore((store) => store.setSession);
   const location = useLocation();
   const setupToken = (location.state as { setupToken?: string } | null)?.setupToken;
-  const email = (location.state as { email?: string } | null)?.email;
   const [code, setCode] = useState('');
-  const [done, setDone] = useState(false);
 
   const { data, error, isLoading, reload } = useApi(
     () => setupToken ? AuthService.enrollMfa(setupToken) : Promise.reject(new Error('Missing setup token')),
@@ -34,8 +33,9 @@ export function MfaEnrollPage() {
     event.preventDefault();
     if (!/^\d{6}$/.test(code.trim())) return;
     try {
-      await verify.run(code.trim(), setupToken);
-      setDone(true);
+      const session = await verify.run(code.trim(), setupToken);
+      setSession(session);
+      navigate('/admin', { replace: true });
     } catch {
       // The mutation exposes the normalized error in the form.
     }
@@ -54,17 +54,6 @@ export function MfaEnrollPage() {
         <LoadingState />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
-      ) : done ? (
-        <Card className="flex flex-col items-center gap-4 p-8 text-center">
-          <ShieldCheckIcon className="h-10 w-10 text-accent-600" />
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">Two-factor authentication is on</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Your authenticator is ready. Sign in again to complete admin access.
-            </p>
-          </div>
-          <Button onClick={() => navigate('/login', { state: { email } })}>Sign in again</Button>
-        </Card>
       ) : (
         <Card className="space-y-5 p-6">
           <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-600">
