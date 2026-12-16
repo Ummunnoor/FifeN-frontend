@@ -16,6 +16,7 @@ export function OtpVerifyForm({ email, onChangeEmail }: OtpVerifyFormProps) {
   const [params] = useSearchParams();
   const setSession = useAuthStore((s) => s.setSession);
   const [code, setCode] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [localError, setLocalError] = useState<string>();
   const { run, isLoading, error } = useMutation(AuthService.verifyOtp);
 
@@ -29,7 +30,7 @@ export function OtpVerifyForm({ email, onChangeEmail }: OtpVerifyFormProps) {
     setLocalError(undefined);
 
     try {
-      const result = await run({ email, code: cleanCode });
+      const result = await run({ email, code: cleanCode, acceptTerms: acceptedTerms });
       if (result.mfaEnrollmentRequired) {
         const setupToken = result.mfaSetupToken;
         if (!setupToken) {
@@ -58,6 +59,8 @@ export function OtpVerifyForm({ email, onChangeEmail }: OtpVerifyFormProps) {
         refreshToken: result.refreshToken,
         expiresAtUtc: result.expiresAtUtc,
         user: result.user,
+        termsAcceptanceRequired: result.termsAcceptanceRequired,
+        termsVersion: result.termsVersion,
       };
       setSession(session);
       navigate(session.user.isAdmin ? '/admin' : (params.get('next') ?? '/'), { replace: true });
@@ -88,8 +91,12 @@ export function OtpVerifyForm({ email, onChangeEmail }: OtpVerifyFormProps) {
         onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
         error={codeError}
       />
+      <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-700">
+        <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-emerald-700" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} />
+        <span>I have read and agree to the Owambe Market <a className="font-semibold text-emerald-800 underline" href="/terms" target="_blank" rel="noreferrer">Terms and Conditions</a></span>
+      </label>
       {error && !codeError && <p role="alert" className="text-sm text-red-600">{error.detail}</p>}
-      <Button type="submit" fullWidth size="lg" isLoading={isLoading}>Verify</Button>
+      <Button type="submit" fullWidth size="lg" isLoading={isLoading} disabled={!acceptedTerms || isLoading}>Verify and continue</Button>
     </form>
   );
 }

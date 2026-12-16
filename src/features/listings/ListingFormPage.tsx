@@ -10,9 +10,7 @@ import { LoadingState } from '@/shared/components/StateViews';
 import { useApi, useMutation } from '@/shared/hooks/useApi';
 import {
   NIGERIAN_STATES,
-  PRICE_TYPES,
   type NigerianState,
-  type PriceType,
 } from '@/shared/types/enums';
 import { humanizeEnum } from '@/shared/lib/format';
 import { DiscoveryService } from '@/features/discovery/DiscoveryService';
@@ -24,12 +22,13 @@ interface FormState {
   title: string;
   description: string;
   priceAmount: string;
-  priceType: PriceType;
   categoryId: string;
   size: string;
   color: string;
   state: NigerianState | '';
   city: string;
+  sameCityDeliveryFee: string;
+  interstateDeliveryFee: string;
 }
 
 const SIZE_OPTIONS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size', '40', '41', '42', '43', '44', '45', 'Others'];
@@ -39,12 +38,13 @@ const EMPTY: FormState = {
   title: '',
   description: '',
   priceAmount: '',
-  priceType: 'Fixed',
   categoryId: '',
   size: '',
   color: '',
   state: '',
   city: '',
+  sameCityDeliveryFee: '',
+  interstateDeliveryFee: '',
 };
 
 /** Create or edit a listing. On create, any selected images are uploaded after the listing exists. */
@@ -69,12 +69,13 @@ export function ListingFormPage() {
         title: existing.title,
         description: existing.description,
         priceAmount: String(existing.priceAmount),
-        priceType: existing.priceType,
         categoryId: '', // category id is not in the detail projection; vendor re-selects on edit
         size: existing.size ?? '',
         color: existing.color ?? '',
         state: existing.state,
         city: existing.city,
+        sameCityDeliveryFee: String(existing.sameCityDeliveryFee ?? 0),
+        interstateDeliveryFee: String(existing.interstateDeliveryFee ?? 0),
       });
     }
   }, [existing]);
@@ -84,12 +85,14 @@ export function ListingFormPage() {
       title: state.title.trim(),
       description: state.description.trim(),
       priceAmount: Number(state.priceAmount) || 0,
-      priceType: state.priceType,
+      priceType: 'Fixed' as const,
       categoryId: state.categoryId,
       size: state.size || undefined,
       color: state.color || undefined,
       state: state.state as NigerianState,
       city: state.city.trim(),
+      sameCityDeliveryFee: Number(state.sameCityDeliveryFee) || 0,
+      interstateDeliveryFee: Number(state.interstateDeliveryFee) || 0,
     };
     if (isEdit) return ListingService.update(id, payload);
 
@@ -108,11 +111,13 @@ export function ListingFormPage() {
     else if (form.title.length > 80) e.title = 'Title cannot exceed 80 characters.';
     if (!form.description.trim()) e.description = 'Description is required.';
     else if (form.description.length > 1000) e.description = 'Description cannot exceed 1000 characters.';
-    if (form.priceType !== 'ContactForPrice' && !(Number(form.priceAmount) > 0))
+    if (!(Number(form.priceAmount) > 0))
       e.priceAmount = 'Price must be greater than ₦0.';
     if (!form.categoryId) e.categoryId = 'A category is required.';
     if (!form.state) e.state = 'A valid Nigerian state is required.';
     if (!form.city.trim()) e.city = 'City is required.';
+    if (Number(form.sameCityDeliveryFee) < 0) e.sameCityDeliveryFee = 'Delivery fee cannot be negative.';
+    if (Number(form.interstateDeliveryFee) < 0) e.interstateDeliveryFee = 'Delivery fee cannot be negative.';
     setLocal(e);
     return Object.keys(e).length === 0;
   }
@@ -146,22 +151,36 @@ export function ListingFormPage() {
             error={err('description')}
           />
 
+          <Input
+            label="Price (NGN)"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            value={form.priceAmount}
+            onChange={(e) => set('priceAmount', e.target.value)}
+            error={err('priceAmount')}
+          />
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Select
-              label="Price type"
-              value={form.priceType}
-              onChange={(e) => set('priceType', e.target.value as PriceType)}
-              options={PRICE_TYPES.map((p) => ({ value: p, label: humanizeEnum(p) }))}
+            <Input
+              label="Same-city delivery fee (NGN)"
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step={0.01}
+              value={form.sameCityDeliveryFee}
+              onChange={(e) => set('sameCityDeliveryFee', e.target.value)}
+              error={err('sameCityDeliveryFee')}
             />
             <Input
-              label="Price (₦)"
+              label="Interstate delivery fee (NGN)"
               type="number"
-              inputMode="numeric"
+              inputMode="decimal"
               min={0}
-              disabled={form.priceType === 'ContactForPrice'}
-              value={form.priceAmount}
-              onChange={(e) => set('priceAmount', e.target.value)}
-              error={err('priceAmount')}
+              step={0.01}
+              value={form.interstateDeliveryFee}
+              onChange={(e) => set('interstateDeliveryFee', e.target.value)}
+              error={err('interstateDeliveryFee')}
             />
           </div>
 

@@ -20,6 +20,8 @@ export interface ProductSummary {
   vendorVerified: boolean;
   averageRating: number;
   status: ListingStatus;
+  sameCityDeliveryFee: number;
+  interstateDeliveryFee: number;
 }
 
 /** Active category for selection and discovery. */

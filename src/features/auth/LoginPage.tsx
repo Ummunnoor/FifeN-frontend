@@ -15,9 +15,11 @@ export function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-accent-50 to-slate-50 px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-600 text-xl font-bold text-white">
-            TN
-          </span>
+          <img
+            src="/assets/owambe-logo-main.jpeg"
+            alt="Owambe Marketplace"
+            className="mx-auto h-28 w-28 object-contain"
+          />
           <h1 className="mt-4 text-2xl font-semibold text-slate-900">Welcome to OwambeMarket</h1>
           <p className="mt-1 text-sm text-slate-600">
             {email ? 'Enter the code to continue' : 'Sign in or create an account with your email'}

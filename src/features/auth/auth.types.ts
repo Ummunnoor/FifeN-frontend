@@ -7,6 +7,7 @@ export interface OtpRequestPayload {
 export interface OtpVerifyPayload {
   email: string;
   code: string;
+  acceptTerms: boolean;
 }
 
 export interface OtpVerifyResponse {
@@ -22,6 +23,8 @@ export interface OtpVerifyResponse {
   refreshToken?: string;
   expiresAtUtc?: string;
   user?: Session['user'];
+  termsAcceptanceRequired?: boolean;
+  termsVersion?: string;
 }
 
 export interface TotpVerifyPayload {

@@ -110,6 +110,24 @@ export function ProductDetailPage() {
             </Button>
           </Card>
 
+          <Card className="p-4">
+            <h2 className="text-sm font-semibold text-slate-900">Delivery fees</h2>
+            <dl className="mt-3 grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <dt className="text-slate-500">Within the same city</dt>
+                <dd className="mt-1 font-medium text-slate-900">
+                  {product.sameCityDeliveryFee === 0 ? 'Free' : formatPrice(product.sameCityDeliveryFee, 'Fixed')}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-slate-500">Interstate</dt>
+                <dd className="mt-1 font-medium text-slate-900">
+                  {product.interstateDeliveryFee === 0 ? 'Free' : formatPrice(product.interstateDeliveryFee, 'Fixed')}
+                </dd>
+              </div>
+            </dl>
+          </Card>
+
           {!isOwnListing && (
             <div className="space-y-2">
               <Button

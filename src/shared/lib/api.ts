@@ -47,7 +47,7 @@ async function refreshAccessToken(): Promise<string> {
   if (!refreshToken) throw new Error('No refresh token.');
 
   const { data } = await refreshClient.post<Session>('/auth/refresh', { refreshToken });
-  useAuthStore.getState().updateTokens(data.accessToken, data.refreshToken);
+  useAuthStore.getState().updateTokens(data.accessToken, data.refreshToken, data.termsAcceptanceRequired);
   return data.accessToken;
 }
 

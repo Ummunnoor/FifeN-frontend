@@ -14,6 +14,8 @@ export interface Session {
   refreshToken: string;
   expiresAtUtc: string;
   user: UserSummary;
+  termsAcceptanceRequired?: boolean;
+  termsVersion?: string;
 }
 
 const STORAGE_KEY = 'tradenaija.session';
@@ -25,6 +27,7 @@ const STORAGE_KEY = 'tradenaija.session';
 interface PersistedSession {
   refreshToken: string;
   user: UserSummary;
+  termsAcceptanceRequired?: boolean;
 }
 
 function loadPersisted(): PersistedSession | null {
@@ -45,11 +48,13 @@ interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
   user: UserSummary | null;
+  termsAcceptanceRequired: boolean;
   /** True while we hold a refresh token but have not yet minted an access token (e.g. on reload). */
   isHydrating: boolean;
   setSession: (session: Session) => void;
   /** Replaces tokens after a refresh without disrupting the user object. */
-  updateTokens: (accessToken: string, refreshToken: string) => void;
+  updateTokens: (accessToken: string, refreshToken: string, termsAcceptanceRequired?: boolean) => void;
+  setTermsAccepted: () => void;
   clear: () => void;
   finishHydration: () => void;
 }
@@ -60,27 +65,35 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: null,
   refreshToken: persisted?.refreshToken ?? null,
   user: persisted?.user ?? null,
+  termsAcceptanceRequired: persisted?.termsAcceptanceRequired ?? false,
   isHydrating: persisted !== null,
 
   setSession: (session) => {
-    persist({ refreshToken: session.refreshToken, user: session.user });
+    persist({ refreshToken: session.refreshToken, user: session.user, termsAcceptanceRequired: session.termsAcceptanceRequired });
     set({
       accessToken: session.accessToken,
       refreshToken: session.refreshToken,
       user: session.user,
+      termsAcceptanceRequired: session.termsAcceptanceRequired ?? false,
       isHydrating: false,
     });
   },
 
-  updateTokens: (accessToken, refreshToken) => {
+  updateTokens: (accessToken, refreshToken, termsAcceptanceRequired) => {
     const { user } = get();
-    if (user) persist({ refreshToken, user });
-    set({ accessToken, refreshToken });
+    if (user) persist({ refreshToken, user, termsAcceptanceRequired: termsAcceptanceRequired ?? get().termsAcceptanceRequired });
+    set({ accessToken, refreshToken, ...(termsAcceptanceRequired === undefined ? {} : { termsAcceptanceRequired }) });
+  },
+
+  setTermsAccepted: () => {
+    const { refreshToken, user } = get();
+    if (refreshToken && user) persist({ refreshToken, user, termsAcceptanceRequired: false });
+    set({ termsAcceptanceRequired: false });
   },
 
   clear: () => {
     persist(null);
-    set({ accessToken: null, refreshToken: null, user: null, isHydrating: false });
+    set({ accessToken: null, refreshToken: null, user: null, termsAcceptanceRequired: false, isHydrating: false });
   },
 
   finishHydration: () => set({ isHydrating: false }),

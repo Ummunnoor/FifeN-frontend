@@ -22,6 +22,8 @@ import { AdminListingsPage } from '@/features/admin/AdminListingsPage';
 import { AdminReportsPage } from '@/features/admin/AdminReportsPage';
 import { ChatPage } from '@/features/chat/ChatPage';
 import { ChatInboxPage } from '@/features/chat/ChatInboxPage';
+import { TermsPage } from '@/features/legal/TermsPage';
+import { SettingsPage } from '@/features/legal/SettingsPage';
 
 /** Application routes. Public, authenticated, vendor (RequireRole "vendor"), and admin areas. */
 export function App() {
@@ -30,12 +32,14 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/login/totp" element={<TotpVerifyPage />} />
       <Route path="/login/mfa-enroll" element={<MfaEnrollPage />} />
+      <Route path="/terms" element={<TermsPage />} />
 
       <Route element={<AppLayout />}>
         {/* Public */}
         <Route index element={<DiscoveryPage />} />
         <Route path="products/:id" element={<ProductDetailPage />} />
         <Route path="vendors/:id" element={<VendorShopPage />} />
+        <Route path="settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
 
         {/* Authenticated */}
         <Route

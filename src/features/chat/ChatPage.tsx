@@ -10,6 +10,7 @@ import { LoadingState } from '@/shared/components/StateViews';
 import { formatDate } from '@/shared/lib/format';
 import { ChatService } from '@/features/chat/ChatService';
 import type { ChatMessage } from '@/features/chat/chat.types';
+import { PaymentTermsConfirmation } from '@/features/checkout/PaymentTermsConfirmation';
 
 const timeFmt = new Intl.DateTimeFormat('en-NG', {
   hour: 'numeric',
@@ -29,6 +30,7 @@ export function ChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const send = useMutation(ChatService.sendMessage);
   const pay = useMutation(ChatService.proceedToPay);
+  const paymentInstructionsSent = messages.some((item) => item.isSystem && item.content.includes('Account number:'));
   const { data: loadedMessages, error: messagesError, isLoading: messagesLoading, reload } = useApi(
     () => (id ? ChatService.getMessages(id) : Promise.reject(new Error('A conversation id is required.'))),
     [id],
@@ -107,17 +109,13 @@ export function ChatPage() {
 
         <div className="border-t border-slate-200 p-4">
           {send.error ? <p role="alert" className="mb-3 text-sm text-red-600">{send.error.detail}</p> : null}
+          {pay.error ? <p role="alert" className="mb-3 text-sm text-red-600">{pay.error.detail}</p> : null}
           <div className="mb-3 flex justify-end">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={proceedToPay}
-              isLoading={pay.isLoading}
-              disabled={messages.some((item) => item.isSystem)}
-            >
-              {messages.some((item) => item.isSystem) ? 'Payment details sent' : 'Proceed to pay'}
-            </Button>
+            {paymentInstructionsSent ? (
+              <Button type="button" variant="secondary" size="sm" disabled>Payment details sent</Button>
+            ) : (
+              <PaymentTermsConfirmation interactionId={id} onConfirmed={proceedToPay} />
+            )}
           </div>
           <form className="flex items-end gap-3" onSubmit={submitMessage}>
             <Input aria-label="Message" placeholder="Write a message..." value={message} onChange={(event) => setMessage(event.target.value)} />

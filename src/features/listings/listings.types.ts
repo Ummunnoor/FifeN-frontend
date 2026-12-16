@@ -10,6 +10,8 @@ export interface CreateProductPayload {
   description: string;
   priceAmount: number;
   priceType: PriceType;
+  sameCityDeliveryFee: number;
+  interstateDeliveryFee: number;
   categoryId: string;
   size?: string;
   color?: string;

@@ -29,6 +29,8 @@ export interface ProductDetail {
   createdAtUtc: string;
   /** True when the authenticated caller owns this listing — hide the buyer CTAs. */
   isOwnListing: boolean;
+  sameCityDeliveryFee: number;
+  interstateDeliveryFee: number;
 }
 
 /** A review as shown publicly (PDR §2.6). */
