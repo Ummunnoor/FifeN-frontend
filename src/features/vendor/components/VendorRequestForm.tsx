@@ -16,6 +16,7 @@ const METHODS: { value: VerificationMethod; label: string }[] = [
 /** Onboarding form. Mirrors the backend validators (PDR §2.9). */
 export function VendorRequestForm({ onSubmitted }: { onSubmitted: (r: VendorRequestResponse) => void }) {
   const [businessName, setBusinessName] = useState('');
+  const [businessDescription, setBusinessDescription] = useState('');
   const [whatsAppNumber, setWhatsAppNumber] = useState('');
   const [method, setMethod] = useState<VerificationMethod>('Nin');
   const [identifierToken, setIdentifierToken] = useState('');
@@ -27,6 +28,7 @@ export function VendorRequestForm({ onSubmitted }: { onSubmitted: (r: VendorRequ
     const next: Record<string, string> = {};
     if (businessName.trim().length < 2) next.businessName = 'Business name is required (min 2 characters).';
     if (businessName.trim().length > 160) next.businessName = 'Business name cannot exceed 160 characters.';
+    if (businessDescription.trim().length < 10) next.businessDescription = 'Tell us a little more about what you plan to sell.';
     if (!whatsAppNumber.trim()) next.whatsAppNumber = 'A WhatsApp number is required.';
     if (identifierToken.trim().length < 7) next.identifierToken = 'The identity number appears invalid.';
     setLocal(next);
@@ -38,6 +40,7 @@ export function VendorRequestForm({ onSubmitted }: { onSubmitted: (r: VendorRequ
     if (!validate()) return;
     const result = await run({
       businessName: businessName.trim(),
+      businessDescription: businessDescription.trim(),
       whatsAppNumber: whatsAppNumber.trim(),
       method,
       identifierToken: identifierToken.trim(),
@@ -57,6 +60,21 @@ export function VendorRequestForm({ onSubmitted }: { onSubmitted: (r: VendorRequ
           error={err('businessName')}
           maxLength={160}
         />
+        <div>
+          <label htmlFor="businessDescription" className="mb-1.5 block text-sm font-medium text-slate-700">What do you plan to sell?</label>
+          <textarea
+            id="businessDescription"
+            rows={4}
+            maxLength={1000}
+            value={businessDescription}
+            onChange={(e) => setBusinessDescription(e.target.value)}
+            placeholder="Tell us about the products you want to sell"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-100"
+            aria-invalid={!!err('businessDescription')}
+            aria-describedby={err('businessDescription') ? 'businessDescription-error' : undefined}
+          />
+          {err('businessDescription') && <p id="businessDescription-error" className="mt-1 text-sm text-red-600">{err('businessDescription')}</p>}
+        </div>
         <Input
           label="WhatsApp number"
           type="tel"

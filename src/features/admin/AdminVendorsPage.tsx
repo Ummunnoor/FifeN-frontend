@@ -11,6 +11,7 @@ import { REJECTION_REASONS, type RejectionReason } from '@/shared/types/enums';
 import { AdminService } from '@/features/admin/AdminService';
 import { AdminMfaRequired } from '@/features/admin/components/AdminMfaRequired';
 import type { VendorRequestQueueItem } from '@/features/admin/admin.types';
+import type { VendorRequestDetails } from '@/features/admin/admin.types';
 import type { VendorRequestStatus } from '@/features/vendor/vendor.types';
 
 const STATUSES: VendorRequestStatus[] = ['Pending', 'Approved', 'Rejected'];
@@ -35,6 +36,19 @@ export function AdminVendorsPage() {
   const [reason, setReason] = useState<RejectionReason>('NameMismatch');
   const [suspending, setSuspending] = useState<VendorRequestQueueItem | null>(null);
   const [suspendReason, setSuspendReason] = useState('');
+  const [viewing, setViewing] = useState<VendorRequestQueueItem | null>(null);
+  const [requestDetails, setRequestDetails] = useState<VendorRequestDetails | null>(null);
+  const detailsRequest = useMutation(AdminService.getVendorRequest);
+
+  async function onView(item: VendorRequestQueueItem) {
+    setViewing(item);
+    setRequestDetails(null);
+    try {
+      setRequestDetails(await detailsRequest.run(item.id));
+    } catch {
+      // The normalized error is displayed in the details dialog.
+    }
+  }
 
   async function onApprove(item: VendorRequestQueueItem) {
     await approve.run(item.id);
@@ -101,7 +115,13 @@ export function AdminVendorsPage() {
                   <tr key={item.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-medium text-slate-900">
                       <span className="inline-flex items-center gap-2">
-                        {item.businessName}
+                        <button
+                          type="button"
+                          onClick={() => onView(item)}
+                          className="text-left font-medium text-accent-700 underline decoration-accent-300 underline-offset-2 hover:text-accent-900"
+                        >
+                          {item.businessName}
+                        </button>
                         {item.suspended && <Badge tone="danger">Suspended</Badge>}
                       </span>
                     </td>
@@ -161,6 +181,27 @@ export function AdminVendorsPage() {
           </div>
         </Card>
       )}
+
+      <Modal open={!!viewing} title="Vendor application details" onClose={() => setViewing(null)}>
+        {detailsRequest.isLoading ? (
+          <LoadingState />
+        ) : detailsRequest.error ? (
+          <div className="space-y-4">
+            <p role="alert" className="text-sm text-red-600">{detailsRequest.error.detail}</p>
+            <Button variant="secondary" fullWidth onClick={() => viewing && onView(viewing)}>Try again</Button>
+          </div>
+        ) : requestDetails ? (
+          <div className="space-y-4 text-sm">
+            <div><p className="text-xs font-medium uppercase text-slate-500">Business name</p><p className="font-medium text-slate-900">{requestDetails.businessName}</p></div>
+            <div><p className="text-xs font-medium uppercase text-slate-500">What they plan to sell</p><p className="whitespace-pre-wrap text-slate-700">{requestDetails.businessDescription || 'Not provided'}</p></div>
+            <div><p className="text-xs font-medium uppercase text-slate-500">Contact name</p><p className="text-slate-700">{requestDetails.applicantName}</p></div>
+            <div><p className="text-xs font-medium uppercase text-slate-500">Email</p><p className="break-all text-slate-700">{requestDetails.applicantEmail || 'Not provided'}</p></div>
+            <div><p className="text-xs font-medium uppercase text-slate-500">WhatsApp</p><a className="text-accent-700 underline" href={`https://wa.me/${requestDetails.whatsAppNumber.replace(/\D/g, '')}`}>{requestDetails.whatsAppNumber}</a></div>
+            <div><p className="text-xs font-medium uppercase text-slate-500">Verification</p><p className="text-slate-700">{requestDetails.method} · {requestDetails.verificationStatus} · {requestDetails.nameMatch ? 'Name matched' : 'Name did not match'}</p></div>
+            <p className="text-xs text-slate-500">Submitted {formatDate(requestDetails.createdAtUtc)}</p>
+          </div>
+        ) : null}
+      </Modal>
 
       {/* Reject reason */}
       <Modal open={!!rejecting} title="Reject vendor request" onClose={() => setRejecting(null)}>

@@ -28,7 +28,6 @@ export function AppHeader() {
     { to: '/chat', label: 'Chats', show: isAuthenticated },
     { to: '/vendor/listings', label: 'My listings', show: isVendor },
     { to: '/vendor/leads', label: 'Leads', show: isVendor },
-    { to: '/vendor/profile', label: 'Profile', show: isVendor },
     { to: '/notifications', label: 'Notifications', show: isAuthenticated },
     { to: '/admin', label: 'Admin', show: isAdmin },
   ];

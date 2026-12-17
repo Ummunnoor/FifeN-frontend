@@ -42,6 +42,19 @@ export interface VendorRequestQueueItem {
   suspended: boolean;
 }
 
+export interface VendorRequestDetails {
+  id: string;
+  businessName: string;
+  businessDescription: string;
+  applicantName: string;
+  applicantEmail: string;
+  whatsAppNumber: string;
+  method: VerificationMethod;
+  verificationStatus: VerificationStatus;
+  nameMatch: boolean;
+  createdAtUtc: string;
+}
+
 /** A report in the admin moderation queue (PDR §2.7 / §2.16). */
 export interface ReportResponse {
   id: string;

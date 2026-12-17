@@ -12,6 +12,7 @@ import type {
   DashboardResponse,
   ReportResponse,
   VendorRequestQueueItem,
+  VendorRequestDetails,
 } from '@/features/admin/admin.types';
 
 /** Typed gateway for the admin area (PDR §2.13–2.17). All actions are audited server-side. */
@@ -31,6 +32,11 @@ export const AdminService = {
     const { data } = await api.get<VendorRequestQueueItem[]>('/admin/vendor-requests', {
       params: { status, page, pageSize },
     });
+    return data;
+  },
+
+  async getVendorRequest(id: string): Promise<VendorRequestDetails> {
+    const { data } = await api.get<VendorRequestDetails>(`/admin/vendor-requests/${id}`);
     return data;
   },
 

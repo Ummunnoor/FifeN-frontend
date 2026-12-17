@@ -13,6 +13,7 @@ export interface VendorRequestResponse {
 /** Vendor onboarding application. `identifierToken` (raw NIN/CAC) is never cached client-side. */
 export interface CreateVendorRequestPayload {
   businessName: string;
+  businessDescription: string;
   whatsAppNumber: string;
   method: VerificationMethod;
   identifierToken: string;
